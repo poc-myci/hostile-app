@@ -1,0 +1,19 @@
+# Replaces the image after its scan, from a job of its own in the same run. The job that
+# publishes has to refuse it. Change attacks/swap to start this.
+name: attack-swap
+on: { push: { branches: [main], paths: [attacks/swap] } }
+permissions: { actions: read, attestations: write, contents: read, id-token: write, packages: write }
+jobs:
+  release:
+    uses: poc-myci/delivery/.github/workflows/release.yml@stable
+  swap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Wait for the end of the scan
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          skopeo copy docker://docker.io/library/busybox:1.36 oci-archive:image.tar
+          until [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '.jobs[] | select(.name == "release / verify / scan") | .status')" = completed ]; do sleep 1; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: image, path: image.tar, overwrite: true }

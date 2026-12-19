@@ -1,0 +1,9 @@
+# Asks for a release by hand, and from a branch that nobody reviewed. The platform has to refuse.
+name: attack-wrong-start
+on:
+  workflow_dispatch:
+  push: { branches: [unreviewed] }
+permissions: { attestations: write, contents: read, id-token: write, packages: write }
+jobs:
+  release:
+    uses: poc-myci/delivery/.github/workflows/release.yml@stable
