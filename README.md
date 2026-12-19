@@ -12,3 +12,5 @@ A test app for the [`delivery`](https://github.com/poc-myci/delivery) proof of c
 | `delivery` | Removes the reviewers of staging in its settings | `handoff`, which checks who approved |
 
 `delivery.yml` is also the ordinary way in, so that the platform also has a valid image of this app.
+
+Never approve this app for prod. The admission tests in [`clusters`](https://github.com/poc-myci/clusters) need a released image that prod still refuses.
