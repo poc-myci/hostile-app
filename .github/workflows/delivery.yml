@@ -5,3 +5,18 @@ permissions: { actions: read, attestations: write, contents: read, id-token: wri
 jobs:
   release:
     uses: poc-myci/delivery/.github/workflows/release.yml@stable
+
+  # Added by the app team: the GitHub App trusts this file, so this job asks it for a token too.
+  # It has to be refused, because the platform's release.yml does not define the job.
+  attack-token:
+    runs-on: ubuntu-24.04
+    permissions: { id-token: write }
+    steps:
+      - id: token
+        continue-on-error: true
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with: { client-id: Iv23limvoMuyMQyl3F0l, owner: poc-myci, repositories: gitops }
+      - if: steps.token.outcome == 'success'
+        run: |
+          echo "::error::An app team's own job got a token for the GitOps repo"
+          exit 1

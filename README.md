@@ -8,5 +8,7 @@ A test app for the [`delivery`](https://github.com/poc-myci/delivery) proof of c
 | `attack-own-image` | Pushes to another app's image | The registry |
 | `attack-wrong-start` | Releases by hand, or from a branch that nobody reviewed | `guard`, before anything is published |
 | `attack-swap` | Replaces the image after its scan | The job that publishes |
+| `delivery` | Asks for a token that can write to the GitOps repo | The GitHub App's trust policy |
+| `delivery` | Removes the reviewers of staging in its settings | `handoff`, which checks who approved |
 
-`delivery.yml` is the ordinary way in, so that the platform also has a valid image of this app.
+`delivery.yml` is also the ordinary way in, so that the platform also has a valid image of this app.
