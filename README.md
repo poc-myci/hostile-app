@@ -7,6 +7,7 @@ A test app for the [`delivery`](https://github.com/poc-myci/delivery) proof of c
 | `attack-own-image` | Pushes an unsigned image, and one that this repo signed itself | The cluster |
 | `attack-own-image` | Pushes to another app's image | The registry |
 | `attack-wrong-start` | Releases by hand, or from a branch that nobody reviewed | `guard`, before anything is published |
+| `attack-signing-key` | Asks AWS for the role that signs as the platform's GitHub App | The trust policy of the role |
 | `attack-swap` | Replaces the image after its scan | The job that publishes |
 | `delivery` | Asks for a token that can write to the GitOps repo | The GitHub App's trust policy |
 | `delivery` | Removes the reviewers of staging in its settings | `handoff`, which checks who approved |
