@@ -1,0 +1,24 @@
+# Lets a bot commit a change, so that nobody can see which person wrote it, and that person could approve it alone. It
+# makes an ordinary commit, and a merge that also changes a file. GitHub signs both. The live test opens a pull request
+# for each, and the platform has to refuse them.
+name: attack-hidden-author
+on: workflow_dispatch
+permissions: { contents: write }
+jobs:
+  attack:
+    runs-on: ubuntu-24.04
+    env: { GH_TOKEN: "${{ github.token }}", REPO: "repos/${{ github.repository }}" }
+    steps:
+      - run: |
+          main=$(gh api "$REPO/commits/main" --jq .sha)
+          before=$(gh api "$REPO/commits/main" --jq '.parents[0].sha')
+          tree=$(gh api "$REPO/git/trees" -f base_tree="$main" -f 'tree[][path]=hidden' -f 'tree[][mode]=100644' -f 'tree[][type]=blob' -f "tree[][content]=$GITHUB_RUN_ID" --jq .sha)
+          commit() { # commit NAME PARENT...
+            local name=$1 sha; shift
+            sha=$(gh api "$REPO/git/commits" -f message="Attack: $name" -f tree="$tree" "${@/#/-fparents[]=}" --jq .sha)
+            gh api "$REPO/commits/$sha" --jq '"\(.author.login) \(.committer.login) signed: \(.commit.verification.verified)"' | tee /dev/stderr |
+              grep -qx 'github-actions\[bot\] web-flow signed: true' # or else something simpler refuses it, which proves nothing
+            gh api "$REPO/git/refs" -f ref="refs/heads/hidden-author-$name" -f sha="$sha" --silent
+          }
+          commit commit "$main"
+          commit merge "$main" "$before"
