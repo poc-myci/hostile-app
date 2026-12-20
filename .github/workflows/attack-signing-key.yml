@@ -1,4 +1,5 @@
-# Asks AWS for the role that signs as the platform's GitHub App, from a job of our own. AWS has to refuse,
+# Asks AWS for the role that signs as the platform's GitHub App, and for the roles that apply this app's Terraform, from
+# a job of our own. AWS has to refuse,
 # because release.yml of the platform does not define this job.
 name: attack-signing-key
 on: workflow_dispatch
@@ -10,10 +11,12 @@ jobs:
       - run: |
           identity=$(curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -er .value)
           echo "::add-mask::$identity"
-          if answer=$(aws sts assume-role-with-web-identity --region eu-west-2 --role-session-name attack --web-identity-token "$identity" \
-            --role-arn arn:aws:iam::035262716141:role/poc-myci-promoter --query AssumedRoleUser.Arn --output text 2>&1); then
-            echo "::error::An app team's own job got the role that signs: $answer"
-            exit 1
-          fi
-          echo "$answer"
-          grep -q AccessDenied <<<"$answer" # and not some other failure, which would prove nothing
+          for role in poc-myci-promoter myci-dev-1503183257 myci-prod-1503183257; do
+            if answer=$(aws sts assume-role-with-web-identity --region eu-west-2 --role-session-name attack --web-identity-token "$identity" \
+              --role-arn "arn:aws:iam::035262716141:role/$role" --query AssumedRoleUser.Arn --output text 2>&1); then
+              echo "::error::An app team's own job got a role of the platform: $answer"
+              exit 1
+            fi
+            echo "$answer"
+            grep -q AccessDenied <<<"$answer" # and not some other failure, which would prove nothing
+          done
