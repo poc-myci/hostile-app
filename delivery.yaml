@@ -3,3 +3,4 @@ checks:
     image: busybox:1.37
     run: grep -q healthy health
 smoke: { port: 8080, path: /health }
+access: { public: true }
