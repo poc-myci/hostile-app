@@ -2,7 +2,7 @@
 # smoke test has fetched the good image, so that only the job that publishes can notice. Change attacks/swap to start this.
 name: attack-swap
 on: { push: { branches: [main], paths: [attacks/swap] } }
-permissions: { actions: read, attestations: write, contents: read, id-token: write, packages: write }
+permissions: { actions: read, attestations: write, contents: read, id-token: write, packages: write, pull-requests: read } # what release.yml needs, or GitHub does not even start it
 jobs:
   release:
     uses: poc-myci/delivery/.github/workflows/release.yml@stable
