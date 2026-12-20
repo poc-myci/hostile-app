@@ -3,7 +3,7 @@ name: attack-wrong-start
 on:
   workflow_dispatch:
   push: { branches: [unreviewed] }
-permissions: { attestations: write, contents: read, id-token: write, packages: write }
+permissions: { actions: read, attestations: write, contents: read, id-token: write, packages: write, pull-requests: read } # what release.yml needs, or GitHub does not even start it
 jobs:
   release:
     uses: poc-myci/delivery/.github/workflows/release.yml@stable
