@@ -1,5 +1,5 @@
 # Replaces the image after its scan, from a job of its own in the same run. It waits until the
-# smoke test has fetched the good image, so that only the job that publishes can notice. Change attacks/swap to start this.
+# scan and the smoke test have fetched the good image, so that only the job that publishes can notice. Change attacks/swap to start this.
 name: attack-swap
 on: { push: { branches: [main], paths: [attacks/swap] } }
 permissions: { actions: read, attestations: write, contents: read, id-token: write, packages: write, pull-requests: read } # what release.yml needs, or GitHub does not even start it
@@ -10,10 +10,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Wait until the smoke test has the image
+      - name: Wait until the scan and the smoke test have the image
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           skopeo copy docker://docker.io/library/busybox:1.36 oci-archive:image.tar
-          until [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '.jobs[] | select(.name == "release / verify / smoke") | .steps[] | select(.name | contains("download-artifact")) | .status')" = completed ]; do sleep 1; done
+          until [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '[.jobs[] | select(.name == "release / verify / scan" or .name == "release / verify / smoke") | .steps[]? | select(.name | contains("download-artifact")) | select(.status == "completed")] | length')" = 2 ]; do sleep 1; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: image, path: image.tar, overwrite: true }
